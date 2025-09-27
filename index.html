@@ -1,0 +1,2555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solastial's Guitar Hub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Source+Code+Pro:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            box-sizing: border-box;
+            font-family: 'Playfair Display', serif;
+            background: #0a0a0a;
+            color: #f5f5f5;
+        }
+        
+        .vintage-border {
+            border: 2px solid #333;
+            border-radius: 0;
+            position: relative;
+        }
+        
+        .vintage-border::before {
+            content: '';
+            position: absolute;
+            top: -4px;
+            left: -4px;
+            right: -4px;
+            bottom: -4px;
+            border: 1px solid #666;
+            pointer-events: none;
+        }
+        
+        .vintage-card {
+            background: linear-gradient(135deg, #1a1a1a 0%, #0f0f0f 100%);
+            border: 2px solid #333;
+            box-shadow: 
+                inset 0 1px 0 rgba(255,255,255,0.1),
+                0 4px 8px rgba(0,0,0,0.5);
+        }
+        
+        .vintage-button {
+            background: linear-gradient(135deg, #2a2a2a 0%, #1a1a1a 100%);
+            border: 2px solid #444;
+            color: #f5f5f5;
+            font-family: 'Source Code Pro', monospace;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .vintage-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+            transition: left 0.5s;
+        }
+        
+        .vintage-button:hover::before {
+            left: 100%;
+        }
+        
+        .vintage-button:hover {
+            border-color: #666;
+            box-shadow: 0 0 20px rgba(255,255,255,0.1);
+            transform: translateY(-1px);
+        }
+        
+        .vintage-button:active {
+            transform: translateY(0);
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .vintage-input {
+            background: #1a1a1a;
+            border: 2px solid #333;
+            color: #f5f5f5;
+            font-family: 'Source Code Pro', monospace;
+        }
+        
+        .vintage-input:focus {
+            border-color: #666;
+            outline: none;
+            box-shadow: 0 0 10px rgba(255,255,255,0.1);
+        }
+        
+        .beat-pulse {
+            animation: beatPulse 0.2s ease-out;
+        }
+        
+        @keyframes beatPulse {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255,255,255,0.3); }
+            50% { transform: scale(1.1); box-shadow: 0 0 0 10px rgba(255,255,255,0.1); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255,255,255,0); }
+        }
+        
+        .fret-note {
+            transition: all 0.3s ease;
+            font-family: 'Source Code Pro', monospace;
+            font-weight: 600;
+        }
+        
+        .fret-note:hover {
+            transform: scale(1.1);
+            z-index: 10;
+            box-shadow: 0 0 15px rgba(255,255,255,0.3);
+        }
+        
+        .scale-highlight {
+            background: linear-gradient(45deg, #333, #555);
+            box-shadow: 0 0 15px rgba(255,255,255,0.2);
+            border: 2px solid #666;
+        }
+        
+        .note-highlight {
+            background: linear-gradient(45deg, #444, #666);
+            box-shadow: 0 0 20px rgba(255,255,255,0.3);
+            border: 2px solid #888;
+        }
+        
+        .chord-highlight {
+            background: linear-gradient(45deg, #2a2a2a, #444);
+            box-shadow: 0 0 15px rgba(255,255,255,0.25);
+            border: 2px solid #777;
+        }
+        
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-3px);
+            box-shadow: 
+                inset 0 1px 0 rgba(255,255,255,0.15),
+                0 8px 16px rgba(0,0,0,0.7);
+        }
+        
+        .strum-beat {
+            transition: all 0.3s ease;
+            font-family: 'Source Code Pro', monospace;
+            font-weight: 600;
+            border: 2px solid #333;
+        }
+        
+        .strum-active {
+            transform: scale(1.2);
+            background: linear-gradient(45deg, #333, #555);
+            border-color: #666;
+            box-shadow: 0 0 15px rgba(255,255,255,0.2);
+        }
+        
+        .chord-shape {
+            font-family: 'Source Code Pro', monospace;
+            font-size: 14px;
+            line-height: 1.4;
+            font-weight: 600;
+        }
+        
+        .vintage-title {
+            font-family: 'Playfair Display', serif;
+            font-weight: 900;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            letter-spacing: 2px;
+        }
+        
+        .vintage-subtitle {
+            font-family: 'Source Code Pro', monospace;
+            font-weight: 400;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+        }
+        
+        .fretboard-vintage {
+            background: linear-gradient(135deg, #2a2a2a 0%, #1a1a1a 100%);
+            border: 3px solid #444;
+            box-shadow: 
+                inset 0 2px 4px rgba(0,0,0,0.3),
+                0 4px 8px rgba(0,0,0,0.5);
+        }
+        
+        .vintage-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 6px;
+            background: linear-gradient(90deg, #333, #555);
+            border: 1px solid #666;
+            outline: none;
+        }
+        
+        .vintage-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            background: linear-gradient(135deg, #444, #666);
+            border: 2px solid #888;
+            cursor: pointer;
+        }
+        
+        .vintage-slider::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            background: linear-gradient(135deg, #444, #666);
+            border: 2px solid #888;
+            cursor: pointer;
+        }
+        
+        .progress-meter {
+            background: linear-gradient(90deg, #333, #555);
+            border: 2px solid #444;
+            height: 12px;
+        }
+        
+        .progress-fill {
+            background: linear-gradient(90deg, #555, #777);
+            height: 100%;
+            transition: all 0.3s ease;
+            border-right: 2px solid #888;
+        }
+    </style>
+</head>
+<body class="bg-black text-gray-100 min-h-screen">
+    <div class="container mx-auto px-4 py-6">
+        <!-- Header -->
+        <header class="text-center mb-12 vintage-border p-8">
+            <h1 class="text-5xl vintage-title text-gray-100 mb-4">
+                Solastial's Guitar Hub
+            </h1>
+            <div class="w-24 h-0.5 bg-gray-400 mx-auto mb-4"></div>
+            <p class="vintage-subtitle text-gray-400 text-sm">For PIAL SARKER as Course Complimentary</p>
+        </header>
+
+        <div class="grid lg:grid-cols-3 gap-6">
+            <!-- Left Column - Tools -->
+            <div class="lg:col-span-2 space-y-6">
+                <!-- Metronome -->
+                <div class="vintage-card p-6 card-hover">
+                    <h2 class="text-2xl font-bold mb-6 vintage-title text-center">
+                        METRONOME
+                    </h2>
+                    <div class="flex items-center justify-center space-x-8 mb-8">
+                        <div id="beatIndicator" class="w-20 h-20 vintage-border bg-gray-800 flex items-center justify-center text-3xl font-bold">
+                            ♪
+                        </div>
+                        <div class="text-center">
+                            <div class="text-5xl font-bold vintage-title" id="bpmDisplay">120</div>
+                            <div class="vintage-subtitle text-gray-400 text-xs">BEATS PER MINUTE</div>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-4 mb-6">
+                        <span class="vintage-subtitle text-xs text-gray-400">40</span>
+                        <input type="range" id="bpmSlider" min="40" max="240" value="120" 
+                               class="flex-1 vintage-slider cursor-pointer">
+                        <span class="vintage-subtitle text-xs text-gray-400">240</span>
+                    </div>
+                    <div class="flex justify-center space-x-6">
+                        <button id="playPauseBtn" class="vintage-button px-8 py-3">
+                            PLAY
+                        </button>
+                        <button id="tapTempoBtn" class="vintage-button px-8 py-3">
+                            TAP TEMPO
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Scale Finder -->
+                <div class="vintage-card p-6 card-hover">
+                    <h2 class="text-2xl font-bold mb-6 vintage-title text-center">
+                        SCALE FINDER
+                    </h2>
+                    <div class="grid md:grid-cols-2 gap-6 mb-6">
+                        <div>
+                            <label class="block vintage-subtitle text-xs text-gray-400 mb-3">KEY</label>
+                            <select id="keySelect" class="w-full vintage-input px-4 py-3">
+                                <option value="C">C</option>
+                                <option value="C#">C#</option>
+                                <option value="D">D</option>
+                                <option value="D#">D#</option>
+                                <option value="E">E</option>
+                                <option value="F">F</option>
+                                <option value="F#">F#</option>
+                                <option value="G">G</option>
+                                <option value="G#">G#</option>
+                                <option value="A">A</option>
+                                <option value="A#">A#</option>
+                                <option value="B">B</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block vintage-subtitle text-xs text-gray-400 mb-3">SCALE TYPE</label>
+                            <select id="scaleSelect" class="w-full vintage-input px-4 py-3">
+                                <option value="none">None</option>
+                                <option value="major">Major</option>
+                                <option value="minor">Natural Minor</option>
+                                <option value="pentatonic">Pentatonic Major</option>
+                                <option value="pentatonic_minor">Pentatonic Minor</option>
+                                <option value="blues">Blues</option>
+                                <option value="dorian">Dorian</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="text-center">
+                        <button id="playScaleBtn" class="vintage-button px-8 py-3">
+                            PLAY SCALE
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Note Locator Tool -->
+                <div class="vintage-card p-6 card-hover">
+                    <h2 class="text-2xl font-bold mb-6 vintage-title text-center">
+                        NOTE LOCATOR
+                    </h2>
+                    <div class="mb-6">
+                        <label class="block vintage-subtitle text-xs text-gray-400 mb-3">FIND NOTE</label>
+                        <div class="grid grid-cols-6 gap-2 mb-4">
+                            <button class="note-btn vintage-button px-3 py-2 text-sm" data-note="none">None</button>
+                            <button class="note-btn vintage-button px-3 py-2 text-sm" data-note="C">C</button>
+                            <button class="note-btn vintage-button px-3 py-2 text-sm" data-note="C#">C#</button>
+                            <button class="note-btn vintage-button px-3 py-2 text-sm" data-note="D">D</button>
+                            <button class="note-btn vintage-button px-3 py-2 text-sm" data-note="D#">D#</button>
+                            <button class="note-btn vintage-button px-3 py-2 text-sm" data-note="E">E</button>
+                            <button class="note-btn vintage-button px-3 py-2 text-sm" data-note="F">F</button>
+                            <button class="note-btn vintage-button px-3 py-2 text-sm" data-note="F#">F#</button>
+                            <button class="note-btn vintage-button px-3 py-2 text-sm" data-note="G">G</button>
+                            <button class="note-btn vintage-button px-3 py-2 text-sm" data-note="G#">G#</button>
+                            <button class="note-btn vintage-button px-3 py-2 text-sm" data-note="A">A</button>
+                            <button class="note-btn vintage-button px-3 py-2 text-sm" data-note="A#">A#</button>
+                            <button class="note-btn vintage-button px-3 py-2 text-sm" data-note="B">B</button>
+                        </div>
+                        <div class="flex items-center justify-center space-x-4">
+                            <label class="vintage-subtitle text-xs text-gray-400">VIEW:</label>
+                            <select id="fretboardView" class="vintage-input px-3 py-2 text-sm">
+                                <option value="12">First 12 Frets</option>
+                                <option value="15">Full Fretboard</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Interactive Fretboard -->
+                <div class="vintage-card p-6 card-hover">
+                    <h2 class="text-2xl font-bold mb-6 vintage-title text-center">
+                        INTERACTIVE FRETBOARD
+                    </h2>
+                    <div class="overflow-x-auto">
+                        <div id="fretboard" class="inline-block fretboard-vintage p-6 min-w-max">
+                            <!-- Fretboard will be generated here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chord Finder & Library -->
+                <div class="vintage-card p-6 card-hover">
+                    <h2 class="text-2xl font-bold mb-6 vintage-title text-center">
+                        CHORD FINDER
+                    </h2>
+                    <div class="grid md:grid-cols-2 gap-6 mb-6">
+                        <div>
+                            <label class="block vintage-subtitle text-xs text-gray-400 mb-3">ROOT NOTE</label>
+                            <select id="chordRoot" class="w-full vintage-input px-4 py-3">
+                                <option value="C">C</option>
+                                <option value="C#">C#</option>
+                                <option value="D">D</option>
+                                <option value="D#">D#</option>
+                                <option value="E">E</option>
+                                <option value="F">F</option>
+                                <option value="F#">F#</option>
+                                <option value="G">G</option>
+                                <option value="G#">G#</option>
+                                <option value="A">A</option>
+                                <option value="A#">A#</option>
+                                <option value="B">B</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block vintage-subtitle text-xs text-gray-400 mb-3">CHORD TYPE</label>
+                            <select id="chordType" class="w-full vintage-input px-4 py-3">
+                                <option value="major">Major</option>
+                                <option value="minor">Minor</option>
+                                <option value="7">Dominant 7th</option>
+                                <option value="maj7">Major 7th</option>
+                                <option value="min7">Minor 7th</option>
+                                <option value="dim">Diminished</option>
+                                <option value="aug">Augmented</option>
+                                <option value="sus2">Sus2</option>
+                                <option value="sus4">Sus4</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="flex justify-center space-x-6 mb-6">
+                        <button id="findChordBtn" class="vintage-button px-6 py-3">
+                            FIND CHORD
+                        </button>
+                        <button id="playChordBtn" class="vintage-button px-6 py-3">
+                            PLAY CHORD
+                        </button>
+                    </div>
+                    <div id="chordShapes" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- Chord shapes will appear here -->
+                    </div>
+                </div>
+
+                <!-- Guitar Tuner -->
+                <div class="vintage-card p-6 card-hover">
+                    <h2 class="text-2xl font-bold mb-6 vintage-title text-center">
+                        GUITAR TUNER
+                    </h2>
+                    <div class="mb-6">
+                        <label class="block vintage-subtitle text-xs text-gray-400 mb-3">TUNING</label>
+                        <select id="tuningSelect" class="w-full vintage-input px-4 py-3">
+                            <option value="standard">Standard (E-A-D-G-B-E)</option>
+                            <option value="dropd">Drop D (D-A-D-G-B-E)</option>
+                            <option value="dadgad">DADGAD (D-A-D-G-A-D)</option>
+                            <option value="halfstep">Half Step Down</option>
+                        </select>
+                    </div>
+                    <div class="text-center mb-6">
+                        <button id="startTunerBtn" class="vintage-button px-8 py-3">
+                            START TUNER
+                        </button>
+                    </div>
+                    <div id="tunerDisplay" class="text-center hidden">
+                        <div class="text-4xl font-bold vintage-title mb-3" id="detectedNote">-</div>
+                        <div class="vintage-subtitle text-gray-400 text-sm mb-4" id="tunerStatus">PLAY A STRING</div>
+                        <div class="progress-meter w-full mb-2">
+                            <div id="tunerMeter" class="progress-fill transition-all duration-200" style="width: 50%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chord Progression Builder -->
+                <div class="vintage-card p-6 card-hover">
+                    <h2 class="text-2xl font-bold mb-6 vintage-title text-center">
+                        PROGRESSION BUILDER
+                    </h2>
+                    <div class="mb-6">
+                        <label class="block vintage-subtitle text-xs text-gray-400 mb-3">QUICK ADD CHORDS</label>
+                        <div class="grid grid-cols-6 gap-2 mb-4">
+                            <!-- Major Chords -->
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="C">C</button>
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="D">D</button>
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="E">E</button>
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="F">F</button>
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="G">G</button>
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="A">A</button>
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="B">B</button>
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="C#">C#</button>
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="D#">D#</button>
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="F#">F#</button>
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="G#">G#</button>
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="A#">A#</button>
+                            
+                            <!-- Minor Chords -->
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="Am">Am</button>
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="Bm">Bm</button>
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="Cm">Cm</button>
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="Dm">Dm</button>
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="Em">Em</button>
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="Fm">Fm</button>
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="Gm">Gm</button>
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="C#m">C#m</button>
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="D#m">D#m</button>
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="F#m">F#m</button>
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="G#m">G#m</button>
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="A#m">A#m</button>
+                            
+                            <!-- Dominant 7th Chords -->
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="A7">A7</button>
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="B7">B7</button>
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="C7">C7</button>
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="D7">D7</button>
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="E7">E7</button>
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="F7">F7</button>
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="G7">G7</button>
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="C#7">C#7</button>
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="D#7">D#7</button>
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="F#7">F#7</button>
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="G#7">G#7</button>
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="A#7">A#7</button>
+                            
+                            <!-- Major 7th Chords -->
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="Amaj7">Amaj7</button>
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="Bmaj7">Bmaj7</button>
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="Cmaj7">Cmaj7</button>
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="Dmaj7">Dmaj7</button>
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="Emaj7">Emaj7</button>
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="Fmaj7">Fmaj7</button>
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="Gmaj7">Gmaj7</button>
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="C#maj7">C#maj7</button>
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="D#maj7">D#maj7</button>
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="F#maj7">F#maj7</button>
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="G#maj7">G#maj7</button>
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="A#maj7">A#maj7</button>
+                            
+                            <!-- Minor 7th Chords -->
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="Am7">Am7</button>
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="Bm7">Bm7</button>
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="Cm7">Cm7</button>
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="Dm7">Dm7</button>
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="Em7">Em7</button>
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="Fm7">Fm7</button>
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="Gm7">Gm7</button>
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="C#m7">C#m7</button>
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="D#m7">D#m7</button>
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="F#m7">F#m7</button>
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="G#m7">G#m7</button>
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="A#m7">A#m7</button>
+                            
+                            <!-- Suspended Chords -->
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="Asus2">Asus2</button>
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="Asus4">Asus4</button>
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="Bsus2">Bsus2</button>
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="Bsus4">Bsus4</button>
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="Csus2">Csus2</button>
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="Csus4">Csus4</button>
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="Dsus2">Dsus2</button>
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="Dsus4">Dsus4</button>
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="Esus2">Esus2</button>
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="Esus4">Esus4</button>
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="Fsus2">Fsus2</button>
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="Fsus4">Fsus4</button>
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="Gsus2">Gsus2</button>
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="Gsus4">Gsus4</button>
+                            
+                            <!-- Add9 Chords -->
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="Aadd9">Aadd9</button>
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="Badd9">Badd9</button>
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="Cadd9">Cadd9</button>
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="Dadd9">Dadd9</button>
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="Eadd9">Eadd9</button>
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="Fadd9">Fadd9</button>
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="Gadd9">Gadd9</button>
+                            
+                            <!-- Diminished & Augmented -->
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="Adim">Adim</button>
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="Bdim">Bdim</button>
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="Cdim">Cdim</button>
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="Ddim">Ddim</button>
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="Edim">Edim</button>
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="Fdim">Fdim</button>
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="Gdim">Gdim</button>
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="Aaug">Aaug</button>
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="Baug">Baug</button>
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="Caug">Caug</button>
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="Daug">Daug</button>
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="Eaug">Eaug</button>
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="Faug">Faug</button>
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="Gaug">Gaug</button>
+                            
+                            <!-- Power Chords -->
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="A5">A5</button>
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="B5">B5</button>
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="C5">C5</button>
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="D5">D5</button>
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="E5">E5</button>
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="F5">F5</button>
+                            <button class="chord-add-btn vintage-button px-2 py-2 text-xs" data-chord="G5">G5</button>
+                        </div>
+                    </div>
+                    <div class="mb-6">
+                        <label class="block vintage-subtitle text-xs text-gray-400 mb-3">CURRENT PROGRESSION</label>
+                        <div id="chordProgression" class="min-h-16 vintage-border bg-gray-900 p-4 flex flex-wrap gap-2 items-center">
+                            <span class="text-gray-500 vintage-subtitle text-xs">ADD CHORDS ABOVE TO BUILD YOUR PROGRESSION</span>
+                        </div>
+                    </div>
+                    <div class="flex justify-center space-x-4 mb-6">
+                        <button id="playProgressionBtn" class="vintage-button px-6 py-3">
+                            PLAY
+                        </button>
+                        <button id="clearProgressionBtn" class="vintage-button px-6 py-3">
+                            CLEAR
+                        </button>
+                        <button id="saveProgressionBtn" class="vintage-button px-6 py-3">
+                            SAVE
+                        </button>
+                    </div>
+                    <div id="savedProgressions" class="space-y-3">
+                        <!-- Saved progressions will appear here -->
+                    </div>
+                </div>
+
+                <!-- Strumming Pattern Visualizer -->
+                <div class="vintage-card p-6 card-hover">
+                    <h2 class="text-2xl font-bold mb-6 vintage-title text-center">
+                        STRUMMING PATTERNS
+                    </h2>
+                    <div class="mb-6">
+                        <label class="block vintage-subtitle text-xs text-gray-400 mb-3">PATTERN</label>
+                        <select id="strummingPattern" class="w-full vintage-input px-4 py-3">
+                            <option value="DDDD">Basic Down (D-D-D-D)</option>
+                            <option value="DUDU">Down-Up (D-U-D-U)</option>
+                            <option value="D-DU">Folk Pattern (D-_-D-U)</option>
+                            <option value="DU-UDU">Country (D-U-_-U-D-U)</option>
+                            <option value="D-UDUD-">Reggae (D-_-U-D-U-D-_)</option>
+                            <option value="D-D-DU-U">Pop Rock (D-_-D-_-D-U-_-U)</option>
+                            <option value="DUDUDUDU">Fast Alternate (D-U-D-U-D-U-D-U)</option>
+                            <option value="D--U-UDU">Ballad (D-_-_-U-_-U-D-U)</option>
+                            <option value="D-UU-UDU">Shuffle (D-_-U-U-_-U-D-U)</option>
+                            <option value="DD-UDU-U">Funk (D-D-_-U-D-U-_-U)</option>
+                            <option value="D-U-D-U-">Island (D-_-U-_-D-_-U-_)</option>
+                            <option value="CUSTOM">Custom Pattern</option>
+                        </select>
+                    </div>
+                    <div id="customPatternBuilder" class="mb-6 hidden">
+                        <label class="block vintage-subtitle text-xs text-gray-400 mb-3">BUILD CUSTOM PATTERN</label>
+                        <div class="flex flex-wrap gap-2 mb-4" id="customPatternDisplay">
+                            <!-- Custom pattern beats will appear here -->
+                        </div>
+                        <div class="flex justify-center space-x-3 mb-4">
+                            <button id="addDownBtn" class="vintage-button px-4 py-2 text-sm">ADD DOWN</button>
+                            <button id="addUpBtn" class="vintage-button px-4 py-2 text-sm">ADD UP</button>
+                            <button id="addRestBtn" class="vintage-button px-4 py-2 text-sm">ADD REST</button>
+                            <button id="clearCustomBtn" class="vintage-button px-4 py-2 text-sm">CLEAR</button>
+                        </div>
+                    </div>
+                    <div class="mb-6">
+                        <div id="strummingVisualizer" class="vintage-border bg-gray-900 p-6 h-24 flex items-center justify-center">
+                            <div class="flex space-x-3" id="strummingBeats">
+                                <!-- Strumming pattern will be visualized here -->
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex justify-center space-x-4">
+                        <button id="playStrummingBtn" class="vintage-button px-6 py-3">
+                            PLAY PATTERN
+                        </button>
+                        <button id="savePatternBtn" class="vintage-button px-6 py-3">
+                            SAVE PATTERN
+                        </button>
+                    </div>
+                    <div id="savedPatterns" class="mt-6 space-y-3">
+                        <!-- Saved patterns will appear here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column - Tracker & QR -->
+            <div class="space-y-6">
+                <!-- QR Code Scanner -->
+                <div class="vintage-card p-6 card-hover">
+                    <h2 class="text-2xl font-bold mb-6 vintage-title text-center">
+                        QR PRACTICE SHEET
+                    </h2>
+                    <div class="space-y-4">
+                        <input type="file" id="qrUpload" accept="image/*" class="hidden">
+                        <button onclick="document.getElementById('qrUpload').click()" 
+                                class="w-full vintage-button px-6 py-4">
+                            UPLOAD QR CODE
+                        </button>
+                        <div id="qrResult" class="vintage-subtitle text-xs text-gray-400 text-center hidden p-4 vintage-border bg-gray-900">
+                            QR CODE RESULTS WILL APPEAR HERE
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Practice Tracker -->
+                <div class="vintage-card p-6 card-hover">
+                    <h2 class="text-2xl font-bold mb-6 vintage-title text-center">
+                        PRACTICE TRACKER
+                    </h2>
+                    
+                    <!-- Practice Timer -->
+                    <div class="mb-8 vintage-border p-4 bg-gray-900">
+                        <h3 class="vintage-subtitle text-sm text-gray-400 mb-4 text-center">PRACTICE TIMER</h3>
+                        <div class="text-center mb-4">
+                            <div id="timerDisplay" class="text-4xl vintage-title mb-2">00:00</div>
+                            <div class="vintage-subtitle text-xs text-gray-400" id="timerStatus">READY TO START</div>
+                        </div>
+                        <div class="flex justify-center space-x-4 mb-4">
+                            <button id="startTimerBtn" class="vintage-button px-4 py-2 text-sm">START</button>
+                            <button id="pauseTimerBtn" class="vintage-button px-4 py-2 text-sm">PAUSE</button>
+                            <button id="resetTimerBtn" class="vintage-button px-4 py-2 text-sm">RESET</button>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <label class="vintage-subtitle text-xs text-gray-400">SET:</label>
+                            <input type="number" id="timerMinutes" min="1" max="120" value="25" 
+                                   class="flex-1 vintage-input px-3 py-2 text-sm">
+                            <span class="vintage-subtitle text-xs text-gray-400">MIN</span>
+                        </div>
+                    </div>
+
+                    <!-- Goals Section -->
+                    <div class="mb-8 vintage-border p-4 bg-gray-900">
+                        <h3 class="vintage-subtitle text-sm text-gray-400 mb-4 text-center">PRACTICE GOALS</h3>
+                        <div class="space-y-4 mb-4">
+                            <div>
+                                <label class="block vintage-subtitle text-xs text-gray-400 mb-2">DAILY GOAL (MINUTES)</label>
+                                <input type="number" id="dailyGoal" min="10" max="480" value="60" 
+                                       class="w-full vintage-input px-3 py-2 text-sm">
+                            </div>
+                            <div>
+                                <label class="block vintage-subtitle text-xs text-gray-400 mb-2">WEEKLY GOAL (MINUTES)</label>
+                                <input type="number" id="weeklyGoal" min="60" max="2000" value="420" 
+                                       class="w-full vintage-input px-3 py-2 text-sm">
+                            </div>
+                        </div>
+                        <div id="goalProgress" class="space-y-3">
+                            <div>
+                                <div class="flex justify-between vintage-subtitle text-xs text-gray-400 mb-1">
+                                    <span>TODAY</span>
+                                    <span id="todayProgress">0/60 MIN</span>
+                                </div>
+                                <div class="progress-meter w-full">
+                                    <div id="todayProgressBar" class="progress-fill" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between vintage-subtitle text-xs text-gray-400 mb-1">
+                                    <span>THIS WEEK</span>
+                                    <span id="weekProgress">0/420 MIN</span>
+                                </div>
+                                <div class="progress-meter w-full">
+                                    <div id="weekProgressBar" class="progress-fill" style="width: 0%"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <button id="saveGoalsBtn" class="w-full vintage-button px-4 py-2 text-sm mt-4">
+                            SAVE GOALS
+                        </button>
+                    </div>
+                    
+                    <!-- Add Session Form -->
+                    <div class="space-y-6 mb-8">
+                        <div>
+                            <label class="block vintage-subtitle text-xs text-gray-400 mb-3">DURATION (MINUTES)</label>
+                            <input type="number" id="sessionDuration" min="1" max="300" value="30" 
+                                   class="w-full vintage-input px-4 py-3">
+                        </div>
+                        <div>
+                            <label class="block vintage-subtitle text-xs text-gray-400 mb-3">FOCUS AREA</label>
+                            <select id="focusArea" class="w-full vintage-input px-4 py-3">
+                                <option value="scales">Scales</option>
+                                <option value="chords">Chords</option>
+                                <option value="technique">Technique</option>
+                                <option value="songs">Songs</option>
+                                <option value="improvisation">Improvisation</option>
+                            </select>
+                        </div>
+                        <button id="addSessionBtn" class="w-full vintage-button px-6 py-4">
+                            ADD SESSION
+                        </button>
+                    </div>
+
+                    <!-- Progress Chart -->
+                    <div class="mb-6 vintage-border p-4 bg-gray-900">
+                        <canvas id="progressChart" width="300" height="200"></canvas>
+                    </div>
+
+                    <!-- Recent Sessions -->
+                    <div>
+                        <h3 class="vintage-subtitle text-sm text-gray-400 mb-4">RECENT SESSIONS</h3>
+                        <div id="sessionsList" class="space-y-3 max-h-48 overflow-y-auto">
+                            <!-- Sessions will be populated here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Guitar Practice Hub JavaScript
+        class GuitarPracticeHub {
+            constructor() {
+                this.metronome = new Metronome();
+                this.scaleFinder = new ScaleFinder();
+                this.fretboard = new Fretboard();
+                this.practiceTracker = new PracticeTracker();
+                this.qrScanner = new QRScanner();
+                this.noteLocator = new NoteLocator();
+                this.chordFinder = new ChordFinder();
+                this.tuner = new GuitarTuner();
+                this.progressionBuilder = new ProgressionBuilder();
+                this.strummingVisualizer = new StrummingVisualizer();
+                
+                this.initializeEventListeners();
+            }
+
+            initializeEventListeners() {
+                // Metronome events
+                document.getElementById('playPauseBtn').addEventListener('click', () => this.metronome.togglePlay());
+                document.getElementById('bpmSlider').addEventListener('input', (e) => this.metronome.setBPM(e.target.value));
+                document.getElementById('tapTempoBtn').addEventListener('click', () => this.metronome.tapTempo());
+
+                // Scale finder events
+                document.getElementById('keySelect').addEventListener('change', () => this.updateScale());
+                document.getElementById('scaleSelect').addEventListener('change', () => this.updateScale());
+                document.getElementById('playScaleBtn').addEventListener('click', () => this.scaleFinder.playScale());
+
+                // Note locator events
+                document.querySelectorAll('.note-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => this.noteLocator.highlightNote(e.target.dataset.note));
+                });
+                document.getElementById('fretboardView').addEventListener('change', () => this.fretboard.updateView());
+
+                // Chord finder events
+                document.getElementById('findChordBtn').addEventListener('click', () => this.chordFinder.findChord());
+                document.getElementById('playChordBtn').addEventListener('click', () => this.chordFinder.playCurrentChord());
+
+                // Tuner events
+                document.getElementById('startTunerBtn').addEventListener('click', () => this.tuner.toggleTuner());
+
+                // Progression builder events
+                document.querySelectorAll('.chord-add-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => this.progressionBuilder.addChord(e.target.dataset.chord));
+                });
+                document.getElementById('playProgressionBtn').addEventListener('click', () => this.progressionBuilder.playProgression());
+                document.getElementById('clearProgressionBtn').addEventListener('click', () => this.progressionBuilder.clearProgression());
+                document.getElementById('saveProgressionBtn').addEventListener('click', () => this.progressionBuilder.saveProgression());
+
+                // Strumming pattern events
+                document.getElementById('strummingPattern').addEventListener('change', () => this.strummingVisualizer.updatePattern());
+                document.getElementById('playStrummingBtn').addEventListener('click', () => this.strummingVisualizer.playPattern());
+                document.getElementById('savePatternBtn').addEventListener('click', () => this.strummingVisualizer.savePattern());
+
+                // Practice tracker events
+                document.getElementById('addSessionBtn').addEventListener('click', () => this.practiceTracker.addSession());
+
+                // QR Scanner events
+                document.getElementById('qrUpload').addEventListener('change', (e) => this.qrScanner.handleFile(e));
+            }
+
+            updateScale() {
+                const key = document.getElementById('keySelect').value;
+                const scaleType = document.getElementById('scaleSelect').value;
+                
+                if (scaleType === 'none') {
+                    this.fretboard.clearScaleHighlights();
+                } else {
+                    const scaleNotes = this.scaleFinder.getScale(key, scaleType);
+                    this.fretboard.highlightScale(scaleNotes);
+                }
+            }
+        }
+
+        // Metronome Class
+        class Metronome {
+            constructor() {
+                this.bpm = 120;
+                this.isPlaying = false;
+                this.intervalId = null;
+                this.audioContext = null;
+                this.tapTimes = [];
+            }
+
+            setBPM(bpm) {
+                this.bpm = parseInt(bpm);
+                document.getElementById('bpmDisplay').textContent = this.bpm;
+                if (this.isPlaying) {
+                    this.stop();
+                    this.play();
+                }
+            }
+
+            togglePlay() {
+                if (this.isPlaying) {
+                    this.stop();
+                } else {
+                    this.play();
+                }
+            }
+
+            play() {
+                this.isPlaying = true;
+                document.getElementById('playPauseBtn').textContent = 'PAUSE';
+                
+                const interval = 60000 / this.bpm;
+                this.intervalId = setInterval(() => {
+                    this.beat();
+                }, interval);
+            }
+
+            stop() {
+                this.isPlaying = false;
+                document.getElementById('playPauseBtn').textContent = 'PLAY';
+                if (this.intervalId) {
+                    clearInterval(this.intervalId);
+                }
+            }
+
+            beat() {
+                const indicator = document.getElementById('beatIndicator');
+                indicator.classList.add('beat-pulse');
+                
+                // Create audio beep
+                this.playBeep();
+                
+                setTimeout(() => {
+                    indicator.classList.remove('beat-pulse');
+                }, 100);
+            }
+
+            playBeep() {
+                if (!this.audioContext) {
+                    this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                
+                const oscillator = this.audioContext.createOscillator();
+                const gainNode = this.audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(this.audioContext.destination);
+                
+                oscillator.frequency.value = 800;
+                gainNode.gain.setValueAtTime(0.3, this.audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, this.audioContext.currentTime + 0.1);
+                
+                oscillator.start(this.audioContext.currentTime);
+                oscillator.stop(this.audioContext.currentTime + 0.1);
+            }
+
+            tapTempo() {
+                const now = Date.now();
+                this.tapTimes.push(now);
+                
+                if (this.tapTimes.length > 4) {
+                    this.tapTimes.shift();
+                }
+                
+                if (this.tapTimes.length >= 2) {
+                    const intervals = [];
+                    for (let i = 1; i < this.tapTimes.length; i++) {
+                        intervals.push(this.tapTimes[i] - this.tapTimes[i - 1]);
+                    }
+                    const avgInterval = intervals.reduce((a, b) => a + b) / intervals.length;
+                    const newBPM = Math.round(60000 / avgInterval);
+                    
+                    if (newBPM >= 40 && newBPM <= 240) {
+                        this.setBPM(newBPM);
+                        document.getElementById('bpmSlider').value = newBPM;
+                    }
+                }
+            }
+        }
+
+        // Scale Finder Class
+        class ScaleFinder {
+            constructor() {
+                this.scales = {
+                    major: [0, 2, 4, 5, 7, 9, 11],
+                    minor: [0, 2, 3, 5, 7, 8, 10],
+                    pentatonic: [0, 2, 4, 7, 9],
+                    pentatonic_minor: [0, 3, 5, 7, 10],
+                    blues: [0, 3, 5, 6, 7, 10],
+                    dorian: [0, 2, 3, 5, 7, 9, 10]
+                };
+                
+                this.noteNames = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+            }
+
+            getScale(key, scaleType) {
+                const keyIndex = this.noteNames.indexOf(key);
+                const intervals = this.scales[scaleType];
+                
+                return intervals.map(interval => {
+                    const noteIndex = (keyIndex + interval) % 12;
+                    return this.noteNames[noteIndex];
+                });
+            }
+
+            playScale() {
+                const key = document.getElementById('keySelect').value;
+                const scaleType = document.getElementById('scaleSelect').value;
+                
+                if (scaleType === 'none') {
+                    return; // Don't play anything if no scale is selected
+                }
+                
+                const scaleNotes = this.getScale(key, scaleType);
+                
+                // Visual feedback
+                const btn = document.getElementById('playScaleBtn');
+                btn.textContent = 'PLAYING...';
+                btn.disabled = true;
+                
+                // Play each note with delay
+                scaleNotes.forEach((note, index) => {
+                    setTimeout(() => {
+                        this.playNote(note);
+                        if (index === scaleNotes.length - 1) {
+                            setTimeout(() => {
+                                btn.textContent = 'PLAY SCALE';
+                                btn.disabled = false;
+                            }, 500);
+                        }
+                    }, index * 500);
+                });
+            }
+
+            playNote(note) {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                // Calculate frequency for the note
+                const noteIndex = this.noteNames.indexOf(note);
+                const frequency = 261.63 * Math.pow(2, noteIndex / 12); // C4 = 261.63 Hz
+                
+                oscillator.frequency.value = frequency;
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.4);
+                
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.4);
+            }
+        }
+
+        // Note Locator Class
+        class NoteLocator {
+            constructor() {
+                this.selectedNote = null;
+            }
+
+            highlightNote(note) {
+                // Clear previous highlights
+                document.querySelectorAll('.fret-note').forEach(fret => {
+                    fret.classList.remove('note-highlight');
+                });
+
+                // Clear note button highlights
+                document.querySelectorAll('.note-btn').forEach(btn => {
+                    btn.style.background = 'linear-gradient(135deg, #2a2a2a 0%, #1a1a1a 100%)';
+                    btn.style.borderColor = '#444';
+                });
+
+                // If "none" is selected, just clear highlights and return
+                if (note === 'none') {
+                    const selectedBtn = document.querySelector(`[data-note="none"]`);
+                    if (selectedBtn) {
+                        selectedBtn.style.background = 'linear-gradient(135deg, #444, #666)';
+                        selectedBtn.style.borderColor = '#888';
+                    }
+                    this.selectedNote = null;
+                    return;
+                }
+
+                // Highlight selected note button
+                const selectedBtn = document.querySelector(`[data-note="${note}"]`);
+                if (selectedBtn) {
+                    selectedBtn.style.background = 'linear-gradient(135deg, #444, #666)';
+                    selectedBtn.style.borderColor = '#888';
+                }
+
+                // Highlight all instances of the note on fretboard
+                document.querySelectorAll('.fret-note').forEach(fret => {
+                    if (fret.getAttribute('data-note') === note) {
+                        fret.classList.add('note-highlight');
+                    }
+                });
+
+                this.selectedNote = note;
+            }
+        }
+
+        // Chord Finder Class
+        class ChordFinder {
+            constructor() {
+                this.chordShapes = {
+                    'C': {
+                        major: [
+                            { name: 'Open C', frets: [null, 3, 2, 0, 1, 0], position: 'Open' },
+                            { name: 'Barre C', frets: [8, 10, 10, 9, 8, 8], position: '8th fret' },
+                            { name: 'C Triad', frets: [null, 3, 5, 5, 5, 3], position: '3rd fret' }
+                        ],
+                        minor: [
+                            { name: 'Cm Barre', frets: [8, 10, 10, 8, 8, 8], position: '8th fret' },
+                            { name: 'Cm Shape', frets: [null, 3, 5, 5, 4, 3], position: '3rd fret' }
+                        ],
+                        '7': [
+                            { name: 'C7 Open', frets: [null, 3, 2, 3, 1, 0], position: 'Open' },
+                            { name: 'C7 Barre', frets: [8, 10, 8, 9, 8, 8], position: '8th fret' }
+                        ],
+                        maj7: [
+                            { name: 'Cmaj7 Open', frets: [null, 3, 2, 0, 0, 0], position: 'Open' },
+                            { name: 'Cmaj7 Barre', frets: [8, 10, 9, 9, 8, 8], position: '8th fret' }
+                        ],
+                        min7: [
+                            { name: 'Cm7 Barre', frets: [8, 10, 8, 8, 8, 8], position: '8th fret' }
+                        ],
+                        dim: [
+                            { name: 'Cdim', frets: [null, 3, 4, 2, 4, 2], position: '2nd fret' }
+                        ],
+                        aug: [
+                            { name: 'Caug', frets: [null, 3, 2, 1, 1, 0], position: 'Open' }
+                        ],
+                        sus2: [
+                            { name: 'Csus2', frets: [null, 3, 0, 0, 1, 0], position: 'Open' }
+                        ],
+                        sus4: [
+                            { name: 'Csus4', frets: [null, 3, 3, 0, 1, 1], position: 'Open' }
+                        ]
+                    },
+                    'C#': {
+                        major: [
+                            { name: 'C# Barre', frets: [null, 4, 6, 6, 6, 4], position: '4th fret' },
+                            { name: 'C# High', frets: [9, 11, 11, 10, 9, 9], position: '9th fret' }
+                        ],
+                        minor: [
+                            { name: 'C#m Barre', frets: [null, 4, 6, 6, 5, 4], position: '4th fret' },
+                            { name: 'C#m High', frets: [9, 11, 11, 9, 9, 9], position: '9th fret' }
+                        ],
+                        '7': [
+                            { name: 'C#7 Barre', frets: [null, 4, 6, 4, 6, 4], position: '4th fret' }
+                        ],
+                        maj7: [
+                            { name: 'C#maj7', frets: [null, 4, 6, 5, 6, 4], position: '4th fret' }
+                        ],
+                        min7: [
+                            { name: 'C#m7', frets: [null, 4, 6, 4, 5, 4], position: '4th fret' }
+                        ]
+                    },
+                    'D': {
+                        major: [
+                            { name: 'Open D', frets: [null, null, 0, 2, 3, 2], position: 'Open' },
+                            { name: 'D Barre', frets: [10, 12, 12, 11, 10, 10], position: '10th fret' },
+                            { name: 'D High', frets: [null, 5, 7, 7, 7, 5], position: '5th fret' }
+                        ],
+                        minor: [
+                            { name: 'Dm Open', frets: [null, null, 0, 2, 3, 1], position: 'Open' },
+                            { name: 'Dm Barre', frets: [10, 12, 12, 10, 10, 10], position: '10th fret' },
+                            { name: 'Dm High', frets: [null, 5, 7, 7, 6, 5], position: '5th fret' }
+                        ],
+                        '7': [
+                            { name: 'D7 Open', frets: [null, null, 0, 2, 1, 2], position: 'Open' },
+                            { name: 'D7 Barre', frets: [10, 12, 10, 11, 10, 10], position: '10th fret' }
+                        ],
+                        maj7: [
+                            { name: 'Dmaj7 Open', frets: [null, null, 0, 2, 2, 2], position: 'Open' },
+                            { name: 'Dmaj7 High', frets: [null, 5, 7, 6, 7, 5], position: '5th fret' }
+                        ],
+                        min7: [
+                            { name: 'Dm7 Open', frets: [null, null, 0, 2, 1, 1], position: 'Open' },
+                            { name: 'Dm7 Barre', frets: [10, 12, 10, 10, 10, 10], position: '10th fret' }
+                        ],
+                        sus2: [
+                            { name: 'Dsus2', frets: [null, null, 0, 2, 3, 0], position: 'Open' }
+                        ],
+                        sus4: [
+                            { name: 'Dsus4', frets: [null, null, 0, 2, 3, 3], position: 'Open' }
+                        ]
+                    },
+                    'D#': {
+                        major: [
+                            { name: 'D# Barre', frets: [null, 6, 8, 8, 8, 6], position: '6th fret' }
+                        ],
+                        minor: [
+                            { name: 'D#m Barre', frets: [null, 6, 8, 8, 7, 6], position: '6th fret' }
+                        ],
+                        '7': [
+                            { name: 'D#7 Barre', frets: [null, 6, 8, 6, 8, 6], position: '6th fret' }
+                        ]
+                    },
+                    'E': {
+                        major: [
+                            { name: 'Open E', frets: [0, 2, 2, 1, 0, 0], position: 'Open' },
+                            { name: 'E Barre', frets: [12, 14, 14, 13, 12, 12], position: '12th fret' },
+                            { name: 'E High', frets: [null, 7, 9, 9, 9, 7], position: '7th fret' }
+                        ],
+                        minor: [
+                            { name: 'Em Open', frets: [0, 2, 2, 0, 0, 0], position: 'Open' },
+                            { name: 'Em Barre', frets: [12, 14, 14, 12, 12, 12], position: '12th fret' },
+                            { name: 'Em High', frets: [null, 7, 9, 9, 8, 7], position: '7th fret' }
+                        ],
+                        '7': [
+                            { name: 'E7 Open', frets: [0, 2, 0, 1, 0, 0], position: 'Open' },
+                            { name: 'E7 Alt', frets: [0, 2, 2, 1, 3, 0], position: 'Open' }
+                        ],
+                        maj7: [
+                            { name: 'Emaj7 Open', frets: [0, 2, 1, 1, 0, 0], position: 'Open' },
+                            { name: 'Emaj7 High', frets: [null, 7, 9, 8, 9, 7], position: '7th fret' }
+                        ],
+                        min7: [
+                            { name: 'Em7 Open', frets: [0, 2, 0, 0, 0, 0], position: 'Open' },
+                            { name: 'Em7 Alt', frets: [0, 2, 2, 0, 3, 0], position: 'Open' }
+                        ],
+                        sus2: [
+                            { name: 'Esus2', frets: [0, 2, 2, 2, 0, 0], position: 'Open' }
+                        ],
+                        sus4: [
+                            { name: 'Esus4', frets: [0, 2, 2, 2, 0, 0], position: 'Open' }
+                        ]
+                    },
+                    'F': {
+                        major: [
+                            { name: 'F Barre', frets: [1, 3, 3, 2, 1, 1], position: '1st fret' },
+                            { name: 'F High', frets: [null, 8, 10, 10, 10, 8], position: '8th fret' },
+                            { name: 'F Partial', frets: [1, 3, 3, 2, null, null], position: '1st fret' }
+                        ],
+                        minor: [
+                            { name: 'Fm Barre', frets: [1, 3, 3, 1, 1, 1], position: '1st fret' },
+                            { name: 'Fm High', frets: [null, 8, 10, 10, 9, 8], position: '8th fret' }
+                        ],
+                        '7': [
+                            { name: 'F7 Barre', frets: [1, 3, 1, 2, 1, 1], position: '1st fret' },
+                            { name: 'F7 Partial', frets: [1, 3, 1, 2, null, null], position: '1st fret' }
+                        ],
+                        maj7: [
+                            { name: 'Fmaj7 Barre', frets: [1, 3, 2, 2, 1, 1], position: '1st fret' },
+                            { name: 'Fmaj7 Open', frets: [null, null, 3, 2, 1, 0], position: 'Open' }
+                        ],
+                        min7: [
+                            { name: 'Fm7 Barre', frets: [1, 3, 1, 1, 1, 1], position: '1st fret' }
+                        ]
+                    },
+                    'F#': {
+                        major: [
+                            { name: 'F# Barre', frets: [2, 4, 4, 3, 2, 2], position: '2nd fret' },
+                            { name: 'F# High', frets: [null, 9, 11, 11, 11, 9], position: '9th fret' }
+                        ],
+                        minor: [
+                            { name: 'F#m Barre', frets: [2, 4, 4, 2, 2, 2], position: '2nd fret' },
+                            { name: 'F#m High', frets: [null, 9, 11, 11, 10, 9], position: '9th fret' }
+                        ],
+                        '7': [
+                            { name: 'F#7 Barre', frets: [2, 4, 2, 3, 2, 2], position: '2nd fret' }
+                        ],
+                        maj7: [
+                            { name: 'F#maj7', frets: [2, 4, 3, 3, 2, 2], position: '2nd fret' }
+                        ],
+                        min7: [
+                            { name: 'F#m7', frets: [2, 4, 2, 2, 2, 2], position: '2nd fret' }
+                        ]
+                    },
+                    'G': {
+                        major: [
+                            { name: 'Open G', frets: [3, 2, 0, 0, 3, 3], position: 'Open' },
+                            { name: 'G Barre', frets: [3, 5, 5, 4, 3, 3], position: '3rd fret' },
+                            { name: 'G Alt', frets: [3, 2, 0, 0, 0, 3], position: 'Open' }
+                        ],
+                        minor: [
+                            { name: 'Gm Barre', frets: [3, 5, 5, 3, 3, 3], position: '3rd fret' },
+                            { name: 'Gm High', frets: [null, 10, 12, 12, 11, 10], position: '10th fret' }
+                        ],
+                        '7': [
+                            { name: 'G7 Open', frets: [3, 2, 0, 0, 0, 1], position: 'Open' },
+                            { name: 'G7 Alt', frets: [3, 2, 3, 0, 0, 1], position: 'Open' }
+                        ],
+                        maj7: [
+                            { name: 'Gmaj7 Open', frets: [3, 2, 0, 0, 0, 2], position: 'Open' },
+                            { name: 'Gmaj7 Alt', frets: [null, null, 5, 4, 3, 2], position: '2nd fret' }
+                        ],
+                        min7: [
+                            { name: 'Gm7 Barre', frets: [3, 5, 3, 3, 3, 3], position: '3rd fret' }
+                        ],
+                        sus2: [
+                            { name: 'Gsus2', frets: [3, 0, 0, 0, 3, 3], position: 'Open' }
+                        ],
+                        sus4: [
+                            { name: 'Gsus4', frets: [3, 3, 0, 0, 3, 3], position: 'Open' }
+                        ]
+                    },
+                    'G#': {
+                        major: [
+                            { name: 'G# Barre', frets: [4, 6, 6, 5, 4, 4], position: '4th fret' }
+                        ],
+                        minor: [
+                            { name: 'G#m Barre', frets: [4, 6, 6, 4, 4, 4], position: '4th fret' }
+                        ],
+                        '7': [
+                            { name: 'G#7 Barre', frets: [4, 6, 4, 5, 4, 4], position: '4th fret' }
+                        ]
+                    },
+                    'A': {
+                        major: [
+                            { name: 'Open A', frets: [null, 0, 2, 2, 2, 0], position: 'Open' },
+                            { name: 'A Barre', frets: [5, 7, 7, 6, 5, 5], position: '5th fret' },
+                            { name: 'A Alt', frets: [null, 0, 2, 2, 2, 5], position: 'Open' }
+                        ],
+                        minor: [
+                            { name: 'Am Open', frets: [null, 0, 2, 2, 1, 0], position: 'Open' },
+                            { name: 'Am Barre', frets: [5, 7, 7, 5, 5, 5], position: '5th fret' },
+                            { name: 'Am Alt', frets: [null, 0, 2, 2, 1, 3], position: 'Open' }
+                        ],
+                        '7': [
+                            { name: 'A7 Open', frets: [null, 0, 2, 0, 2, 0], position: 'Open' },
+                            { name: 'A7 Alt', frets: [null, 0, 2, 2, 2, 3], position: 'Open' }
+                        ],
+                        maj7: [
+                            { name: 'Amaj7 Open', frets: [null, 0, 2, 1, 2, 0], position: 'Open' },
+                            { name: 'Amaj7 Alt', frets: [null, 0, 2, 2, 2, 4], position: 'Open' }
+                        ],
+                        min7: [
+                            { name: 'Am7 Open', frets: [null, 0, 2, 0, 1, 0], position: 'Open' },
+                            { name: 'Am7 Alt', frets: [null, 0, 2, 2, 1, 3], position: 'Open' }
+                        ],
+                        sus2: [
+                            { name: 'Asus2', frets: [null, 0, 2, 2, 0, 0], position: 'Open' }
+                        ],
+                        sus4: [
+                            { name: 'Asus4', frets: [null, 0, 2, 2, 3, 0], position: 'Open' }
+                        ]
+                    },
+                    'A#': {
+                        major: [
+                            { name: 'A# Barre', frets: [6, 8, 8, 7, 6, 6], position: '6th fret' },
+                            { name: 'A# Alt', frets: [null, 1, 3, 3, 3, 1], position: '1st fret' }
+                        ],
+                        minor: [
+                            { name: 'A#m Barre', frets: [6, 8, 8, 6, 6, 6], position: '6th fret' },
+                            { name: 'A#m Alt', frets: [null, 1, 3, 3, 2, 1], position: '1st fret' }
+                        ],
+                        '7': [
+                            { name: 'A#7 Barre', frets: [6, 8, 6, 7, 6, 6], position: '6th fret' }
+                        ],
+                        maj7: [
+                            { name: 'A#maj7', frets: [null, 1, 3, 2, 3, 1], position: '1st fret' }
+                        ],
+                        min7: [
+                            { name: 'A#m7', frets: [6, 8, 6, 6, 6, 6], position: '6th fret' }
+                        ]
+                    },
+                    'B': {
+                        major: [
+                            { name: 'B Barre', frets: [7, 9, 9, 8, 7, 7], position: '7th fret' },
+                            { name: 'B Alt', frets: [null, 2, 4, 4, 4, 2], position: '2nd fret' },
+                            { name: 'B High', frets: [null, null, 4, 4, 4, 7], position: '4th fret' }
+                        ],
+                        minor: [
+                            { name: 'Bm Barre', frets: [7, 9, 9, 7, 7, 7], position: '7th fret' },
+                            { name: 'Bm Alt', frets: [null, 2, 4, 4, 3, 2], position: '2nd fret' },
+                            { name: 'Bm High', frets: [null, null, 4, 4, 3, 2], position: '2nd fret' }
+                        ],
+                        '7': [
+                            { name: 'B7 Open', frets: [null, 2, 1, 2, 0, 2], position: 'Open' },
+                            { name: 'B7 Alt', frets: [null, 2, 4, 2, 4, 2], position: '2nd fret' }
+                        ],
+                        maj7: [
+                            { name: 'Bmaj7', frets: [null, 2, 4, 3, 4, 2], position: '2nd fret' }
+                        ],
+                        min7: [
+                            { name: 'Bm7 Open', frets: [null, 2, 0, 2, 0, 2], position: 'Open' },
+                            { name: 'Bm7 Alt', frets: [7, 9, 7, 7, 7, 7], position: '7th fret' }
+                        ],
+                        sus2: [
+                            { name: 'Bsus2', frets: [null, 2, 4, 4, 2, 2], position: '2nd fret' }
+                        ],
+                        sus4: [
+                            { name: 'Bsus4', frets: [null, 2, 4, 4, 5, 2], position: '2nd fret' }
+                        ]
+                    }
+                };
+                this.currentChord = null;
+            }
+
+            findChord() {
+                const root = document.getElementById('chordRoot').value;
+                const type = document.getElementById('chordType').value;
+                
+                const shapesContainer = document.getElementById('chordShapes');
+                shapesContainer.innerHTML = '';
+
+                // For demo purposes, showing basic chord shapes
+                if (this.chordShapes[root] && this.chordShapes[root][type]) {
+                    const shapes = this.chordShapes[root][type];
+                    
+                    shapes.forEach(shape => {
+                        const shapeDiv = document.createElement('div');
+                        shapeDiv.className = 'vintage-border bg-gray-900 p-4';
+                        
+                        const fretDisplay = shape.frets.map(fret => 
+                            fret === null ? 'x' : fret.toString()
+                        ).join(' ');
+                        
+                        shapeDiv.innerHTML = `
+                            <h4 class="vintage-title font-semibold mb-3 text-center">${shape.name.toUpperCase()}</h4>
+                            <div class="chord-shape text-center mb-3 vintage-border bg-black p-2">${fretDisplay}</div>
+                            <div class="vintage-subtitle text-xs text-gray-400 text-center mb-3">${shape.position.toUpperCase()}</div>
+                            <button class="play-shape-btn vintage-button px-4 py-2 text-xs w-full" 
+                                    data-frets='${JSON.stringify(shape.frets)}'>
+                                PLAY
+                            </button>
+                        `;
+                        
+                        shapesContainer.appendChild(shapeDiv);
+                    });
+
+                    // Add event listeners to play buttons
+                    document.querySelectorAll('.play-shape-btn').forEach(btn => {
+                        btn.addEventListener('click', (e) => {
+                            const frets = JSON.parse(e.target.dataset.frets);
+                            this.playChordShape(frets);
+                        });
+                    });
+
+                    this.currentChord = { root, type, shapes };
+                } else {
+                    shapesContainer.innerHTML = `
+                        <div class="bg-gray-700 rounded-lg p-4 text-center">
+                            <p class="text-gray-400">Chord shape not available in library yet.</p>
+                            <p class="text-sm text-gray-500 mt-2">Try C, G, D, A, E, or F major chords.</p>
+                        </div>
+                    `;
+                }
+            }
+
+            playCurrentChord() {
+                if (this.currentChord && this.currentChord.shapes.length > 0) {
+                    this.playChordShape(this.currentChord.shapes[0].frets);
+                }
+            }
+
+            playChordShape(frets) {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const strings = ['E', 'A', 'D', 'G', 'B', 'E'];
+                const noteNames = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+                
+                frets.forEach((fret, stringIndex) => {
+                    if (fret !== null) {
+                        setTimeout(() => {
+                            const stringNote = strings[stringIndex];
+                            const stringNoteIndex = noteNames.indexOf(stringNote);
+                            const noteIndex = (stringNoteIndex + fret) % 12;
+                            const frequency = 82.41 * Math.pow(2, (noteIndex + stringIndex * 5) / 12);
+                            
+                            const oscillator = audioContext.createOscillator();
+                            const gainNode = audioContext.createGain();
+                            
+                            oscillator.connect(gainNode);
+                            gainNode.connect(audioContext.destination);
+                            
+                            oscillator.frequency.value = frequency;
+                            gainNode.gain.setValueAtTime(0.2, audioContext.currentTime);
+                            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 1.5);
+                            
+                            oscillator.start(audioContext.currentTime);
+                            oscillator.stop(audioContext.currentTime + 1.5);
+                        }, stringIndex * 50);
+                    }
+                });
+            }
+        }
+
+        // Guitar Tuner Class
+        class GuitarTuner {
+            constructor() {
+                this.isActive = false;
+                this.audioContext = null;
+                this.analyser = null;
+                this.microphone = null;
+                this.dataArray = null;
+                this.tunings = {
+                    standard: ['E', 'A', 'D', 'G', 'B', 'E'],
+                    dropd: ['D', 'A', 'D', 'G', 'B', 'E'],
+                    dadgad: ['D', 'A', 'D', 'G', 'A', 'D'],
+                    halfstep: ['D#', 'G#', 'C#', 'F#', 'A#', 'D#']
+                };
+            }
+
+            async toggleTuner() {
+                if (this.isActive) {
+                    this.stopTuner();
+                } else {
+                    await this.startTuner();
+                }
+            }
+
+            async startTuner() {
+                try {
+                    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                    this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                    this.analyser = this.audioContext.createAnalyser();
+                    this.microphone = this.audioContext.createMediaStreamSource(stream);
+                    
+                    this.analyser.fftSize = 4096;
+                    this.dataArray = new Uint8Array(this.analyser.frequencyBinCount);
+                    
+                    this.microphone.connect(this.analyser);
+                    
+                    this.isActive = true;
+                    document.getElementById('startTunerBtn').textContent = 'STOP TUNER';
+                    document.getElementById('tunerDisplay').classList.remove('hidden');
+                    
+                    this.updateTuner();
+                } catch (error) {
+                    console.error('Error accessing microphone:', error);
+                    document.getElementById('tunerStatus').textContent = 'Microphone access denied';
+                }
+            }
+
+            stopTuner() {
+                this.isActive = false;
+                if (this.audioContext) {
+                    this.audioContext.close();
+                }
+                document.getElementById('startTunerBtn').textContent = '🎤 Start Tuner';
+                document.getElementById('tunerDisplay').classList.add('hidden');
+            }
+
+            updateTuner() {
+                if (!this.isActive) return;
+                
+                this.analyser.getByteFrequencyData(this.dataArray);
+                
+                // Simple frequency detection (this is a basic implementation)
+                const frequency = this.detectPitch();
+                
+                if (frequency > 0) {
+                    const note = this.frequencyToNote(frequency);
+                    document.getElementById('detectedNote').textContent = note.name;
+                    
+                    const cents = note.cents;
+                    const meterPosition = 50 + (cents / 50) * 25; // Convert cents to meter position
+                    document.getElementById('tunerMeter').style.width = Math.max(0, Math.min(100, meterPosition)) + '%';
+                    
+                    if (Math.abs(cents) < 10) {
+                        document.getElementById('tunerStatus').textContent = 'In Tune! 🎯';
+                        document.getElementById('tunerMeter').className = 'bg-green-500 h-4 rounded-full transition-all duration-200';
+                    } else if (cents < 0) {
+                        document.getElementById('tunerStatus').textContent = 'Too Low ⬇️';
+                        document.getElementById('tunerMeter').className = 'bg-red-500 h-4 rounded-full transition-all duration-200';
+                    } else {
+                        document.getElementById('tunerStatus').textContent = 'Too High ⬆️';
+                        document.getElementById('tunerMeter').className = 'bg-red-500 h-4 rounded-full transition-all duration-200';
+                    }
+                } else {
+                    document.getElementById('detectedNote').textContent = '-';
+                    document.getElementById('tunerStatus').textContent = 'Play a string';
+                }
+                
+                requestAnimationFrame(() => this.updateTuner());
+            }
+
+            detectPitch() {
+                // Simplified pitch detection - in a real implementation, you'd use autocorrelation
+                let maxIndex = 0;
+                let maxValue = 0;
+                
+                for (let i = 0; i < this.dataArray.length; i++) {
+                    if (this.dataArray[i] > maxValue) {
+                        maxValue = this.dataArray[i];
+                        maxIndex = i;
+                    }
+                }
+                
+                if (maxValue < 50) return 0; // Too quiet
+                
+                const frequency = maxIndex * this.audioContext.sampleRate / (this.analyser.fftSize * 2);
+                return frequency;
+            }
+
+            frequencyToNote(frequency) {
+                const A4 = 440;
+                const noteNames = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+                
+                const semitones = 12 * Math.log2(frequency / A4);
+                const noteIndex = Math.round(semitones) % 12;
+                const noteName = noteNames[(noteIndex + 9) % 12]; // A is at index 9
+                
+                const targetFreq = A4 * Math.pow(2, Math.round(semitones) / 12);
+                const cents = Math.round(1200 * Math.log2(frequency / targetFreq));
+                
+                return { name: noteName, cents: cents };
+            }
+        }
+
+        // Progression Builder Class
+        class ProgressionBuilder {
+            constructor() {
+                this.currentProgression = [];
+                this.savedProgressions = JSON.parse(localStorage.getItem('savedProgressions')) || [];
+                this.updateSavedProgressions();
+            }
+
+            addChord(chord) {
+                this.currentProgression.push(chord);
+                this.updateProgressionDisplay();
+            }
+
+            updateProgressionDisplay() {
+                const container = document.getElementById('chordProgression');
+                
+                if (this.currentProgression.length === 0) {
+                    container.innerHTML = '<span class="text-gray-400 text-sm">Add chords above to build your progression</span>';
+                    return;
+                }
+                
+                container.innerHTML = '';
+                this.currentProgression.forEach((chord, index) => {
+                    const chordDiv = document.createElement('div');
+                    chordDiv.className = 'bg-blue-600 px-3 py-1 rounded text-sm font-semibold flex items-center space-x-2';
+                    chordDiv.innerHTML = `
+                        <span>${chord}</span>
+                        <button class="text-red-300 hover:text-red-100" onclick="app.progressionBuilder.removeChord(${index})">×</button>
+                    `;
+                    container.appendChild(chordDiv);
+                });
+            }
+
+            removeChord(index) {
+                this.currentProgression.splice(index, 1);
+                this.updateProgressionDisplay();
+            }
+
+            clearProgression() {
+                this.currentProgression = [];
+                this.updateProgressionDisplay();
+            }
+
+            playProgression() {
+                if (this.currentProgression.length === 0) return;
+                
+                const btn = document.getElementById('playProgressionBtn');
+                btn.textContent = '🔊 Playing...';
+                btn.disabled = true;
+                
+                this.currentProgression.forEach((chord, index) => {
+                    setTimeout(() => {
+                        this.playChord(chord);
+                        if (index === this.currentProgression.length - 1) {
+                            setTimeout(() => {
+                                btn.textContent = '▶️ Play Progression';
+                                btn.disabled = false;
+                            }, 1000);
+                        }
+                    }, index * 2000);
+                });
+            }
+
+            playChord(chord) {
+                // Simple chord playback - play root note and basic triad
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const noteNames = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+                
+                let rootNote = chord.replace(/[^A-G#]/g, '');
+                if (rootNote.length > 1 && rootNote[1] !== '#') {
+                    rootNote = rootNote[0];
+                }
+                
+                const rootIndex = noteNames.indexOf(rootNote);
+                const frequencies = [
+                    261.63 * Math.pow(2, rootIndex / 12), // Root
+                    261.63 * Math.pow(2, (rootIndex + 4) / 12), // Third
+                    261.63 * Math.pow(2, (rootIndex + 7) / 12)  // Fifth
+                ];
+                
+                frequencies.forEach((freq, i) => {
+                    setTimeout(() => {
+                        const oscillator = audioContext.createOscillator();
+                        const gainNode = audioContext.createGain();
+                        
+                        oscillator.connect(gainNode);
+                        gainNode.connect(audioContext.destination);
+                        
+                        oscillator.frequency.value = freq;
+                        gainNode.gain.setValueAtTime(0.2, audioContext.currentTime);
+                        gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 1.5);
+                        
+                        oscillator.start(audioContext.currentTime);
+                        oscillator.stop(audioContext.currentTime + 1.5);
+                    }, i * 50);
+                });
+            }
+
+            saveProgression() {
+                if (this.currentProgression.length === 0) {
+                    alert('Please add some chords to your progression first!');
+                    return;
+                }
+                
+                // Create a suggested name based on the chord progression
+                const suggestedName = `${this.currentProgression.join(' - ')} Progression`;
+                
+                const name = prompt('Enter a name for your progression:', suggestedName);
+                
+                if (name === null) return; // User cancelled
+                
+                const finalName = name.trim() || `Progression ${this.savedProgressions.length + 1}`;
+                
+                const progression = {
+                    id: Date.now(),
+                    name: finalName,
+                    chords: [...this.currentProgression],
+                    date: new Date().toLocaleDateString()
+                };
+                
+                this.savedProgressions.unshift(progression);
+                
+                try {
+                    localStorage.setItem('savedProgressions', JSON.stringify(this.savedProgressions));
+                    console.log('Progression saved successfully:', progression);
+                    this.updateSavedProgressions();
+                    
+                    // Show confirmation with better visual feedback
+                    const btn = document.getElementById('saveProgressionBtn');
+                    const originalText = btn.textContent;
+                    const originalBg = btn.style.background;
+                    const originalBorder = btn.style.borderColor;
+                    
+                    btn.textContent = 'SAVED!';
+                    btn.style.background = 'linear-gradient(135deg, #10b981, #059669)';
+                    btn.style.borderColor = '#059669';
+                    btn.style.color = '#ffffff';
+                    btn.disabled = true;
+                    
+                    setTimeout(() => {
+                        btn.textContent = originalText;
+                        btn.style.background = originalBg;
+                        btn.style.borderColor = originalBorder;
+                        btn.style.color = '';
+                        btn.disabled = false;
+                    }, 2000);
+                    
+                } catch (error) {
+                    console.error('Error saving progression:', error);
+                    alert('Error saving progression: ' + error.message);
+                }
+            }
+
+            updateSavedProgressions() {
+                const container = document.getElementById('savedProgressions');
+                container.innerHTML = '';
+                
+                console.log('Updating saved progressions, count:', this.savedProgressions.length);
+                
+                if (this.savedProgressions.length === 0) {
+                    container.innerHTML = '<p class="text-gray-400 vintage-subtitle text-xs text-center">NO SAVED PROGRESSIONS YET</p>';
+                    return;
+                }
+                
+                this.savedProgressions.slice(0, 5).forEach(progression => {
+                    const div = document.createElement('div');
+                    div.className = 'vintage-border bg-gray-900 p-3 mb-3';
+                    div.innerHTML = `
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="vintage-title font-semibold text-sm">${progression.name.toUpperCase()}</span>
+                            <button class="text-red-400 hover:text-red-300 vintage-subtitle text-xs" onclick="app.progressionBuilder.deleteProgression(${progression.id})">DELETE</button>
+                        </div>
+                        <div class="vintage-subtitle text-xs text-gray-400 mb-3">${progression.chords.join(' - ')}</div>
+                        <div class="flex space-x-2">
+                            <button class="vintage-button px-3 py-1 text-xs flex-1" onclick="app.progressionBuilder.loadProgression(${progression.id})">LOAD</button>
+                            <button class="vintage-button px-3 py-1 text-xs flex-1" onclick="app.progressionBuilder.playProgressionById(${progression.id})">PLAY</button>
+                        </div>
+                        <div class="vintage-subtitle text-xs text-gray-500 mt-2">SAVED: ${progression.date}</div>
+                    `;
+                    container.appendChild(div);
+                });
+            }
+
+            loadProgression(id) {
+                const progression = this.savedProgressions.find(p => p.id === id);
+                if (progression) {
+                    this.currentProgression = [...progression.chords];
+                    this.updateProgressionDisplay();
+                }
+            }
+
+            playProgressionById(id) {
+                const progression = this.savedProgressions.find(p => p.id === id);
+                if (progression) {
+                    const originalProgression = [...this.currentProgression];
+                    
+                    // Temporarily set progression for playback
+                    this.currentProgression = [...progression.chords];
+                    this.playProgression();
+                    
+                    // Restore original progression after playback
+                    setTimeout(() => {
+                        this.currentProgression = originalProgression;
+                        this.updateProgressionDisplay();
+                    }, progression.chords.length * 2000 + 1000);
+                }
+            }
+
+            deleteProgression(id) {
+                if (confirm('Are you sure you want to delete this progression?')) {
+                    this.savedProgressions = this.savedProgressions.filter(p => p.id !== id);
+                    localStorage.setItem('savedProgressions', JSON.stringify(this.savedProgressions));
+                    this.updateSavedProgressions();
+                }
+            }
+        }
+
+        // Strumming Visualizer Class
+        class StrummingVisualizer {
+            constructor() {
+                this.patterns = {
+                    'DDDD': ['D', 'D', 'D', 'D'],
+                    'DUDU': ['D', 'U', 'D', 'U'],
+                    'D-DU': ['D', '-', 'D', 'U'],
+                    'DU-UDU': ['D', 'U', '-', 'U', 'D', 'U'],
+                    'D-UDUD-': ['D', '-', 'U', 'D', 'U', 'D', '-'],
+                    'D-D-DU-U': ['D', '-', 'D', '-', 'D', 'U', '-', 'U'],
+                    'DUDUDUDU': ['D', 'U', 'D', 'U', 'D', 'U', 'D', 'U'],
+                    'D--U-UDU': ['D', '-', '-', 'U', '-', 'U', 'D', 'U'],
+                    'D-UU-UDU': ['D', '-', 'U', 'U', '-', 'U', 'D', 'U'],
+                    'DD-UDU-U': ['D', 'D', '-', 'U', 'D', 'U', '-', 'U'],
+                    'D-U-D-U-': ['D', '-', 'U', '-', 'D', '-', 'U', '-']
+                };
+                this.currentPattern = 'DDDD';
+                this.customPattern = [];
+                this.savedPatterns = JSON.parse(localStorage.getItem('savedStrummingPatterns')) || [];
+                this.updatePattern();
+                this.initializeCustomBuilder();
+                this.updateSavedPatterns();
+            }
+
+            initializeCustomBuilder() {
+                // Custom pattern builder event listeners
+                document.getElementById('addDownBtn').addEventListener('click', () => this.addCustomBeat('D'));
+                document.getElementById('addUpBtn').addEventListener('click', () => this.addCustomBeat('U'));
+                document.getElementById('addRestBtn').addEventListener('click', () => this.addCustomBeat('-'));
+                document.getElementById('clearCustomBtn').addEventListener('click', () => this.clearCustomPattern());
+            }
+
+            addCustomBeat(beat) {
+                if (this.customPattern.length < 16) { // Limit to 16 beats
+                    this.customPattern.push(beat);
+                    this.updateCustomPatternDisplay();
+                }
+            }
+
+            clearCustomPattern() {
+                this.customPattern = [];
+                this.updateCustomPatternDisplay();
+            }
+
+            updateCustomPatternDisplay() {
+                const container = document.getElementById('customPatternDisplay');
+                container.innerHTML = '';
+                
+                if (this.customPattern.length === 0) {
+                    container.innerHTML = '<span class="text-gray-500 vintage-subtitle text-xs">BUILD YOUR PATTERN USING BUTTONS BELOW</span>';
+                    return;
+                }
+                
+                this.customPattern.forEach((beat, index) => {
+                    const beatDiv = document.createElement('div');
+                    beatDiv.className = 'strum-beat w-8 h-8 bg-gray-600 vintage-border flex items-center justify-center text-sm font-bold cursor-pointer';
+                    beatDiv.textContent = beat;
+                    beatDiv.onclick = () => this.removeCustomBeat(index);
+                    beatDiv.title = 'Click to remove';
+                    container.appendChild(beatDiv);
+                });
+            }
+
+            removeCustomBeat(index) {
+                this.customPattern.splice(index, 1);
+                this.updateCustomPatternDisplay();
+            }
+
+            updatePattern() {
+                this.currentPattern = document.getElementById('strummingPattern').value;
+                
+                // Show/hide custom pattern builder
+                const customBuilder = document.getElementById('customPatternBuilder');
+                if (this.currentPattern === 'CUSTOM') {
+                    customBuilder.classList.remove('hidden');
+                    this.updateCustomPatternDisplay();
+                } else {
+                    customBuilder.classList.add('hidden');
+                }
+                
+                const pattern = this.currentPattern === 'CUSTOM' ? this.customPattern : this.patterns[this.currentPattern];
+                const container = document.getElementById('strummingBeats');
+                
+                container.innerHTML = '';
+                if (pattern && pattern.length > 0) {
+                    pattern.forEach((beat, index) => {
+                        const beatDiv = document.createElement('div');
+                        beatDiv.className = 'strum-beat w-8 h-8 bg-gray-600 vintage-border flex items-center justify-center text-sm font-bold';
+                        beatDiv.textContent = beat;
+                        beatDiv.setAttribute('data-index', index);
+                        container.appendChild(beatDiv);
+                    });
+                } else if (this.currentPattern === 'CUSTOM') {
+                    container.innerHTML = '<span class="text-gray-500 vintage-subtitle text-xs">CREATE A CUSTOM PATTERN ABOVE</span>';
+                }
+            }
+
+            playPattern() {
+                const pattern = this.currentPattern === 'CUSTOM' ? this.customPattern : this.patterns[this.currentPattern];
+                
+                if (!pattern || pattern.length === 0) {
+                    alert('Please create a custom pattern first!');
+                    return;
+                }
+                
+                const btn = document.getElementById('playStrummingBtn');
+                btn.textContent = 'PLAYING...';
+                btn.disabled = true;
+                
+                const bpm = app.metronome.bpm;
+                const beatInterval = 60000 / bpm / (pattern.length / 4); // Adjust for pattern length
+                
+                pattern.forEach((beat, index) => {
+                    setTimeout(() => {
+                        const beatElement = document.querySelector(`[data-index="${index}"]`);
+                        if (beatElement) {
+                            beatElement.classList.add('strum-active');
+                            
+                            if (beat !== '-') {
+                                this.playStrumSound(beat);
+                            }
+                            
+                            setTimeout(() => {
+                                beatElement.classList.remove('strum-active');
+                            }, beatInterval * 0.8);
+                        }
+                        
+                        if (index === pattern.length - 1) {
+                            setTimeout(() => {
+                                btn.textContent = 'PLAY PATTERN';
+                                btn.disabled = false;
+                            }, beatInterval);
+                        }
+                    }, index * beatInterval);
+                });
+            }
+
+            playStrumSound(direction) {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                // Different frequencies for down and up strums
+                oscillator.frequency.value = direction === 'D' ? 200 : 300;
+                gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.1);
+                
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.1);
+            }
+
+            savePattern() {
+                let patternToSave;
+                let patternName;
+                
+                if (this.currentPattern === 'CUSTOM') {
+                    if (this.customPattern.length === 0) {
+                        alert('Please create a custom pattern first!');
+                        return;
+                    }
+                    patternToSave = [...this.customPattern];
+                    patternName = prompt('Name your custom pattern:') || `Custom Pattern ${this.savedPatterns.length + 1}`;
+                } else {
+                    patternToSave = [...this.patterns[this.currentPattern]];
+                    const selectElement = document.getElementById('strummingPattern');
+                    const selectedOption = selectElement.options[selectElement.selectedIndex];
+                    patternName = prompt('Name this pattern:', selectedOption.text) || selectedOption.text;
+                }
+                
+                const savedPattern = {
+                    id: Date.now(),
+                    name: patternName,
+                    pattern: patternToSave,
+                    date: new Date().toLocaleDateString()
+                };
+                
+                this.savedPatterns.unshift(savedPattern);
+                localStorage.setItem('savedStrummingPatterns', JSON.stringify(this.savedPatterns));
+                this.updateSavedPatterns();
+            }
+
+            updateSavedPatterns() {
+                const container = document.getElementById('savedPatterns');
+                container.innerHTML = '';
+                
+                if (this.savedPatterns.length === 0) {
+                    container.innerHTML = '<p class="text-gray-400 vintage-subtitle text-xs text-center">NO SAVED PATTERNS YET</p>';
+                    return;
+                }
+                
+                this.savedPatterns.slice(0, 5).forEach(savedPattern => {
+                    const div = document.createElement('div');
+                    div.className = 'vintage-border bg-gray-900 p-3';
+                    
+                    const patternDisplay = savedPattern.pattern.join('-');
+                    
+                    div.innerHTML = `
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="vintage-title font-semibold text-sm">${savedPattern.name.toUpperCase()}</span>
+                            <button class="text-red-400 hover:text-red-300 vintage-subtitle text-xs" onclick="app.strummingVisualizer.deletePattern(${savedPattern.id})">DELETE</button>
+                        </div>
+                        <div class="vintage-subtitle text-xs text-gray-400 mb-3">${patternDisplay}</div>
+                        <div class="flex space-x-2">
+                            <button class="vintage-button px-3 py-1 text-xs flex-1" onclick="app.strummingVisualizer.loadPattern(${savedPattern.id})">LOAD</button>
+                            <button class="vintage-button px-3 py-1 text-xs flex-1" onclick="app.strummingVisualizer.playPatternById(${savedPattern.id})">PLAY</button>
+                        </div>
+                    `;
+                    container.appendChild(div);
+                });
+            }
+
+            loadPattern(id) {
+                const savedPattern = this.savedPatterns.find(p => p.id === id);
+                if (savedPattern) {
+                    this.customPattern = [...savedPattern.pattern];
+                    document.getElementById('strummingPattern').value = 'CUSTOM';
+                    this.updatePattern();
+                }
+            }
+
+            playPatternById(id) {
+                const savedPattern = this.savedPatterns.find(p => p.id === id);
+                if (savedPattern) {
+                    const originalPattern = this.currentPattern === 'CUSTOM' ? this.customPattern : this.patterns[this.currentPattern];
+                    const originalCustom = [...this.customPattern];
+                    
+                    // Temporarily set pattern for playback
+                    this.customPattern = [...savedPattern.pattern];
+                    this.currentPattern = 'CUSTOM';
+                    this.updatePattern();
+                    this.playPattern();
+                    
+                    // Restore original pattern after playback
+                    setTimeout(() => {
+                        this.customPattern = originalCustom;
+                        this.currentPattern = originalPattern;
+                        this.updatePattern();
+                    }, savedPattern.pattern.length * (60000 / app.metronome.bpm / (savedPattern.pattern.length / 4)) + 500);
+                }
+            }
+
+            deletePattern(id) {
+                if (confirm('Are you sure you want to delete this pattern?')) {
+                    this.savedPatterns = this.savedPatterns.filter(p => p.id !== id);
+                    localStorage.setItem('savedStrummingPatterns', JSON.stringify(this.savedPatterns));
+                    this.updateSavedPatterns();
+                }
+            }
+        }
+
+        // Fretboard Class
+        class Fretboard {
+            constructor() {
+                this.strings = ['E', 'A', 'D', 'G', 'B', 'E']; // Standard tuning
+                this.noteNames = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+                this.maxFrets = 15;
+                this.generateFretboard();
+            }
+
+            generateFretboard() {
+                const fretboard = document.getElementById('fretboard');
+                fretboard.innerHTML = '';
+                
+                // Create fretboard grid
+                const fretboardGrid = document.createElement('div');
+                fretboardGrid.className = 'grid grid-rows-6 gap-1';
+                
+                this.strings.forEach((stringNote, stringIndex) => {
+                    const stringDiv = document.createElement('div');
+                    stringDiv.className = 'flex items-center gap-1';
+                    
+                    // String name
+                    const stringLabel = document.createElement('div');
+                    stringLabel.className = 'w-8 text-center font-bold text-amber-200';
+                    stringLabel.textContent = stringNote;
+                    stringDiv.appendChild(stringLabel);
+                    
+                    // Frets (0-maxFrets)
+                    for (let fret = 0; fret <= this.maxFrets; fret++) {
+                        const fretDiv = document.createElement('div');
+                        fretDiv.className = 'relative w-12 h-8 border border-amber-700 bg-amber-800 flex items-center justify-center cursor-pointer fret-note';
+                        
+                        const note = this.getNoteAtFret(stringNote, fret);
+                        fretDiv.setAttribute('data-note', note);
+                        fretDiv.setAttribute('data-string', stringIndex);
+                        fretDiv.setAttribute('data-fret', fret);
+                        
+                        const noteLabel = document.createElement('span');
+                        noteLabel.className = 'text-xs font-semibold text-amber-200';
+                        noteLabel.textContent = note;
+                        fretDiv.appendChild(noteLabel);
+                        
+                        // Add hover effect and click handler
+                        fretDiv.addEventListener('mouseenter', () => {
+                            if (!fretDiv.classList.contains('scale-highlight') && 
+                                !fretDiv.classList.contains('note-highlight') && 
+                                !fretDiv.classList.contains('chord-highlight')) {
+                                fretDiv.style.backgroundColor = '#92400e';
+                            }
+                        });
+                        
+                        fretDiv.addEventListener('mouseleave', () => {
+                            if (!fretDiv.classList.contains('scale-highlight') && 
+                                !fretDiv.classList.contains('note-highlight') && 
+                                !fretDiv.classList.contains('chord-highlight')) {
+                                fretDiv.style.backgroundColor = '#92400e';
+                            }
+                        });
+                        
+                        fretDiv.addEventListener('click', () => {
+                            this.playFretNote(note);
+                        });
+                        
+                        stringDiv.appendChild(fretDiv);
+                    }
+                    
+                    fretboardGrid.appendChild(stringDiv);
+                });
+                
+                fretboard.appendChild(fretboardGrid);
+            }
+
+            updateView() {
+                const view = document.getElementById('fretboardView').value;
+                this.maxFrets = parseInt(view);
+                this.generateFretboard();
+                
+                // Reapply current highlights
+                if (app.noteLocator.selectedNote) {
+                    app.noteLocator.highlightNote(app.noteLocator.selectedNote);
+                }
+            }
+
+            getNoteAtFret(stringNote, fret) {
+                const stringIndex = this.noteNames.indexOf(stringNote);
+                const noteIndex = (stringIndex + fret) % 12;
+                return this.noteNames[noteIndex];
+            }
+
+            highlightScale(scaleNotes) {
+                // Clear previous highlights
+                document.querySelectorAll('.fret-note').forEach(fret => {
+                    fret.classList.remove('scale-highlight');
+                    if (!fret.classList.contains('note-highlight') && !fret.classList.contains('chord-highlight')) {
+                        fret.style.backgroundColor = '#92400e';
+                    }
+                });
+                
+                // Highlight scale notes
+                document.querySelectorAll('.fret-note').forEach(fret => {
+                    const note = fret.getAttribute('data-note');
+                    if (scaleNotes.includes(note)) {
+                        fret.classList.add('scale-highlight');
+                    }
+                });
+            }
+
+            clearScaleHighlights() {
+                // Clear all scale highlights
+                document.querySelectorAll('.fret-note').forEach(fret => {
+                    fret.classList.remove('scale-highlight');
+                    if (!fret.classList.contains('note-highlight') && !fret.classList.contains('chord-highlight')) {
+                        fret.style.backgroundColor = '#92400e';
+                    }
+                });
+            }
+
+            playFretNote(note) {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                const noteIndex = this.noteNames.indexOf(note);
+                const frequency = 82.41 * Math.pow(2, noteIndex / 12); // E2 = 82.41 Hz (low E string)
+                
+                oscillator.frequency.value = frequency;
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 1);
+                
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 1);
+            }
+        }
+
+        // Practice Tracker Class
+        class PracticeTracker {
+            constructor() {
+                this.sessions = JSON.parse(localStorage.getItem('practiceSessions')) || [];
+                this.goals = JSON.parse(localStorage.getItem('practiceGoals')) || { daily: 60, weekly: 420 };
+                this.chart = null;
+                this.timer = {
+                    isRunning: false,
+                    startTime: null,
+                    elapsedTime: 0,
+                    intervalId: null
+                };
+                this.initializeChart();
+                this.updateSessionsList();
+                this.initializeTimer();
+                this.loadGoals();
+                this.updateGoalProgress();
+            }
+
+            initializeTimer() {
+                document.getElementById('startTimerBtn').addEventListener('click', () => this.startTimer());
+                document.getElementById('pauseTimerBtn').addEventListener('click', () => this.pauseTimer());
+                document.getElementById('resetTimerBtn').addEventListener('click', () => this.resetTimer());
+                document.getElementById('saveGoalsBtn').addEventListener('click', () => this.saveGoals());
+            }
+
+            startTimer() {
+                if (!this.timer.isRunning) {
+                    this.timer.isRunning = true;
+                    this.timer.startTime = Date.now() - this.timer.elapsedTime;
+                    
+                    document.getElementById('startTimerBtn').textContent = 'RUNNING';
+                    document.getElementById('startTimerBtn').disabled = true;
+                    document.getElementById('timerStatus').textContent = 'PRACTICING...';
+                    
+                    this.timer.intervalId = setInterval(() => {
+                        this.updateTimerDisplay();
+                    }, 1000);
+                }
+            }
+
+            pauseTimer() {
+                if (this.timer.isRunning) {
+                    this.timer.isRunning = false;
+                    clearInterval(this.timer.intervalId);
+                    
+                    document.getElementById('startTimerBtn').textContent = 'RESUME';
+                    document.getElementById('startTimerBtn').disabled = false;
+                    document.getElementById('timerStatus').textContent = 'PAUSED';
+                }
+            }
+
+            resetTimer() {
+                this.timer.isRunning = false;
+                this.timer.elapsedTime = 0;
+                clearInterval(this.timer.intervalId);
+                
+                document.getElementById('startTimerBtn').textContent = 'START';
+                document.getElementById('startTimerBtn').disabled = false;
+                document.getElementById('timerStatus').textContent = 'READY TO START';
+                document.getElementById('timerDisplay').textContent = '00:00';
+            }
+
+            updateTimerDisplay() {
+                this.timer.elapsedTime = Date.now() - this.timer.startTime;
+                const minutes = Math.floor(this.timer.elapsedTime / 60000);
+                const seconds = Math.floor((this.timer.elapsedTime % 60000) / 1000);
+                
+                document.getElementById('timerDisplay').textContent = 
+                    `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                
+                // Check if timer reached set duration
+                const setMinutes = parseInt(document.getElementById('timerMinutes').value);
+                if (minutes >= setMinutes) {
+                    this.completeTimerSession();
+                }
+            }
+
+            completeTimerSession() {
+                this.pauseTimer();
+                const minutes = Math.floor(this.timer.elapsedTime / 60000);
+                
+                // Auto-add session
+                const session = {
+                    id: Date.now(),
+                    date: new Date().toISOString().split('T')[0],
+                    duration: minutes,
+                    focusArea: document.getElementById('focusArea').value,
+                    timestamp: new Date().toISOString(),
+                    fromTimer: true
+                };
+                
+                this.sessions.unshift(session);
+                this.saveSessions();
+                this.updateChart();
+                this.updateSessionsList();
+                this.updateGoalProgress();
+                
+                document.getElementById('timerStatus').textContent = `SESSION COMPLETE! ${minutes} MIN ADDED`;
+                
+                // Reset for next session
+                setTimeout(() => {
+                    this.resetTimer();
+                }, 3000);
+            }
+
+            loadGoals() {
+                document.getElementById('dailyGoal').value = this.goals.daily;
+                document.getElementById('weeklyGoal').value = this.goals.weekly;
+            }
+
+            saveGoals() {
+                this.goals.daily = parseInt(document.getElementById('dailyGoal').value);
+                this.goals.weekly = parseInt(document.getElementById('weeklyGoal').value);
+                localStorage.setItem('practiceGoals', JSON.stringify(this.goals));
+                this.updateGoalProgress();
+            }
+
+            updateGoalProgress() {
+                const today = new Date().toISOString().split('T')[0];
+                const todayMinutes = this.sessions
+                    .filter(session => session.date === today)
+                    .reduce((total, session) => total + session.duration, 0);
+                
+                // Calculate week start (Monday)
+                const now = new Date();
+                const dayOfWeek = now.getDay();
+                const daysToMonday = dayOfWeek === 0 ? 6 : dayOfWeek - 1;
+                const weekStart = new Date(now);
+                weekStart.setDate(now.getDate() - daysToMonday);
+                const weekStartStr = weekStart.toISOString().split('T')[0];
+                
+                const weekMinutes = this.sessions
+                    .filter(session => session.date >= weekStartStr)
+                    .reduce((total, session) => total + session.duration, 0);
+                
+                // Update displays
+                document.getElementById('todayProgress').textContent = `${todayMinutes}/${this.goals.daily} MIN`;
+                document.getElementById('weekProgress').textContent = `${weekMinutes}/${this.goals.weekly} MIN`;
+                
+                // Update progress bars
+                const todayPercent = Math.min(100, (todayMinutes / this.goals.daily) * 100);
+                const weekPercent = Math.min(100, (weekMinutes / this.goals.weekly) * 100);
+                
+                document.getElementById('todayProgressBar').style.width = `${todayPercent}%`;
+                document.getElementById('weekProgressBar').style.width = `${weekPercent}%`;
+                
+                // Change colors based on progress
+                const todayBar = document.getElementById('todayProgressBar');
+                const weekBar = document.getElementById('weekProgressBar');
+                
+                todayBar.className = todayPercent >= 100 ? 
+                    'progress-fill bg-gradient-to-r from-green-500 to-green-600' : 
+                    'progress-fill bg-gradient-to-r from-gray-500 to-gray-600';
+                    
+                weekBar.className = weekPercent >= 100 ? 
+                    'progress-fill bg-gradient-to-r from-green-500 to-green-600' : 
+                    'progress-fill bg-gradient-to-r from-gray-500 to-gray-600';
+            }
+
+            addSession() {
+                const duration = parseInt(document.getElementById('sessionDuration').value);
+                const focusArea = document.getElementById('focusArea').value;
+                
+                const session = {
+                    id: Date.now(),
+                    date: new Date().toISOString().split('T')[0],
+                    duration: duration,
+                    focusArea: focusArea,
+                    timestamp: new Date().toISOString(),
+                    fromTimer: false
+                };
+                
+                this.sessions.unshift(session);
+                this.saveSessions();
+                this.updateChart();
+                this.updateSessionsList();
+                this.updateGoalProgress();
+                
+                // Reset form
+                document.getElementById('sessionDuration').value = 30;
+            }
+
+            saveSessions() {
+                localStorage.setItem('practiceSessions', JSON.stringify(this.sessions));
+            }
+
+            initializeChart() {
+                const ctx = document.getElementById('progressChart').getContext('2d');
+                
+                this.chart = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: [],
+                        datasets: [{
+                            label: 'Practice Minutes',
+                            data: [],
+                            borderColor: '#3b82f6',
+                            backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                            tension: 0.4,
+                            fill: true
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                labels: {
+                                    color: '#ffffff'
+                                }
+                            }
+                        },
+                        scales: {
+                            x: {
+                                ticks: {
+                                    color: '#9ca3af'
+                                },
+                                grid: {
+                                    color: '#374151'
+                                }
+                            },
+                            y: {
+                                ticks: {
+                                    color: '#9ca3af'
+                                },
+                                grid: {
+                                    color: '#374151'
+                                }
+                            }
+                        }
+                    }
+                });
+                
+                this.updateChart();
+            }
+
+            updateChart() {
+                const last7Days = [];
+                const today = new Date();
+                
+                for (let i = 6; i >= 0; i--) {
+                    const date = new Date(today);
+                    date.setDate(date.getDate() - i);
+                    last7Days.push(date.toISOString().split('T')[0]);
+                }
+                
+                const dailyMinutes = last7Days.map(date => {
+                    return this.sessions
+                        .filter(session => session.date === date)
+                        .reduce((total, session) => total + session.duration, 0);
+                });
+                
+                this.chart.data.labels = last7Days.map(date => {
+                    const d = new Date(date);
+                    return d.toLocaleDateString('en-US', { weekday: 'short' });
+                });
+                this.chart.data.datasets[0].data = dailyMinutes;
+                this.chart.update();
+            }
+
+            updateSessionsList() {
+                const sessionsList = document.getElementById('sessionsList');
+                sessionsList.innerHTML = '';
+                
+                const recentSessions = this.sessions.slice(0, 5);
+                
+                if (recentSessions.length === 0) {
+                    sessionsList.innerHTML = '<p class="text-gray-400 text-sm">No sessions yet. Add your first practice session!</p>';
+                    return;
+                }
+                
+                recentSessions.forEach(session => {
+                    const sessionDiv = document.createElement('div');
+                    sessionDiv.className = 'bg-gray-700 rounded-lg p-3 text-sm';
+                    
+                    const date = new Date(session.timestamp).toLocaleDateString();
+                    sessionDiv.innerHTML = `
+                        <div class="flex justify-between items-center">
+                            <span class="font-semibold">${session.focusArea}</span>
+                            <span class="text-blue-400">${session.duration}min</span>
+                        </div>
+                        <div class="text-gray-400 text-xs">${date}</div>
+                    `;
+                    
+                    sessionsList.appendChild(sessionDiv);
+                });
+            }
+        }
+
+        // QR Scanner Class
+        class QRScanner {
+            constructor() {
+                this.canvas = document.createElement('canvas');
+                this.context = this.canvas.getContext('2d');
+            }
+
+            handleFile(event) {
+                const file = event.target.files[0];
+                if (!file) return;
+                
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    this.processImage(e.target.result);
+                };
+                reader.readAsDataURL(file);
+            }
+
+            processImage(imageSrc) {
+                const img = new Image();
+                img.onload = () => {
+                    this.canvas.width = img.width;
+                    this.canvas.height = img.height;
+                    this.context.drawImage(img, 0, 0);
+                    
+                    const imageData = this.context.getImageData(0, 0, this.canvas.width, this.canvas.height);
+                    const code = jsQR(imageData.data, imageData.width, imageData.height);
+                    
+                    if (code) {
+                        this.handleQRCode(code.data);
+                    } else {
+                        this.showQRResult('No QR code found in image', false);
+                    }
+                };
+                img.src = imageSrc;
+            }
+
+            handleQRCode(data) {
+                try {
+                    const practiceData = JSON.parse(data);
+                    
+                    // Apply practice settings
+                    if (practiceData.bpm) {
+                        document.getElementById('bpmSlider').value = practiceData.bpm;
+                        app.metronome.setBPM(practiceData.bpm);
+                    }
+                    
+                    if (practiceData.key) {
+                        document.getElementById('keySelect').value = practiceData.key;
+                    }
+                    
+                    if (practiceData.scale) {
+                        document.getElementById('scaleSelect').value = practiceData.scale;
+                    }
+                    
+                    if (practiceData.focus) {
+                        document.getElementById('focusArea').value = practiceData.focus;
+                    }
+                    
+                    // Update scale display
+                    app.updateScale();
+                    
+                    this.showQRResult(`Loaded: ${practiceData.bpm} BPM, ${practiceData.key} ${practiceData.scale}`, true);
+                    
+                } catch (error) {
+                    // Try as simple text
+                    this.showQRResult(`QR Content: ${data}`, true);
+                }
+            }
+
+            showQRResult(message, success) {
+                const resultDiv = document.getElementById('qrResult');
+                resultDiv.textContent = message;
+                resultDiv.className = `text-sm text-center ${success ? 'text-green-400' : 'text-red-400'}`;
+                resultDiv.classList.remove('hidden');
+                
+                setTimeout(() => {
+                    resultDiv.classList.add('hidden');
+                }, 5000);
+            }
+        }
+
+        // Initialize the app
+        const app = new GuitarPracticeHub();
+        
+        // Initialize with default scale
+        app.updateScale();
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'985c45ee5001a494',t:'MTc1ODk4OTQ0OC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
